@@ -7,6 +7,8 @@
  xmlns:xsl="http://www.w3.org/1999/XSL/Transform" 
  xmlns:xhtml="http://www.w3.org/1999/xhtml"
  version="3.0">
+
+ <p:import href="_docx-chains.xpl" /> <!-- generated from this library by transform-chains-generate.xsl -->
   
  <!-- STEP -->
  <p:declare-step type="dxd:get-document" version="3.0" name="getting-document">
@@ -534,6 +536,8 @@
   <p:variable name="debug-path-uri" select="if($debug) then p:urify($debug-path, $base-uri) else ()" />
   
   
+  <p:choose>
+   <p:when test="$debug">
   <p:if test="$debug">
    <p:store href="{$debug-path-uri}/clean-runs/document-01.xml" />   
   </p:if>
@@ -600,7 +604,11 @@
   <p:if test="$debug">
    <p:store href="{$debug-path-uri}/clean-runs/document-09-remove-empty.xml" />
   </p:if>
-  
+   </p:when>
+   <p:otherwise>
+    <dxd:clean-runs-chain />
+   </p:otherwise>
+  </p:choose>
  </p:declare-step>
  
  <!-- STEP -->
@@ -760,22 +768,9 @@
   <dxd:get-document debug-path="{$content-debug-path}" base-uri="{$base-uri}">
    <p:with-input port="source" pipe="source@docx-to-xml" />
   </dxd:get-document>
-  <p:if test="$revisions != ('keep')">
-   <dxd:process-revisions operation="{$revisions}" />
-  </p:if>
-  <p:if test="$clean-markup">
-   <dxd:clean-runs debug-path="{if($debug) then $content-debug-path || '/document' else ()}" base-uri="{$base-uri}" />   
-  </p:if>
-  
-  <p:if test="$debug">
-   <p:store href="{$debug-path-uri}/docx-to-xml/001-docx-to-xml.xml" />
-  </p:if>
-  
-  <p:xslt>
-   <p:with-input port="stylesheet" href="../Xslt/ooxml-to-xml.xsl" />
-   <p:with-option name="parameters" select="map {
+  <p:variable name="ooxml-to-xml-parameters" as="map(*)" select="map {
     'keep-direct-formatting' : $keep-direct-formatting,
-    'root' : 'body', 
+    'root' : 'body',
     'styles' : $styles,
     'footnotes' : $footnotes,
     'endnotes' : $endnotes,
@@ -785,7 +780,51 @@
     'comments-hyperlinks' : $comments-hyperlinks,
     'hyperlinks' : $hyperlinks
     }" />
+
+  <p:choose>
+   <p:when test="$debug">
+  <p:if test="$revisions != ('keep')">
+   <dxd:process-revisions operation="{$revisions}" />
+  </p:if>
+  <!-- after the revisions: a run in w:ins with a date in another namespace would differ from its neighbours, see the stylesheet -->
+  <p:xslt>
+   <p:with-input port="stylesheet" href="../xslt/ooxml-remove-unused-namespaces.xsl" />
   </p:xslt>
+  <p:if test="$clean-markup">
+   <dxd:clean-runs debug-path="{if($debug) then $content-debug-path || '/document' else ()}" base-uri="{$base-uri}" />   
+  </p:if>
+  <p:if test="$debug">
+   <p:store href="{$debug-path-uri}/docx-to-xml/001-docx-to-xml.xml" />
+  </p:if>
+  
+  <p:xslt>
+   <p:with-input port="stylesheet" href="../Xslt/ooxml-to-xml.xsl" />
+   <p:with-option name="parameters" select="$ooxml-to-xml-parameters" />
+  </p:xslt>
+   </p:when>
+   <p:otherwise>
+    <!-- all in one transformation -->
+    <p:variable name="preceding" as="map(*)*" select="if ($revisions != 'keep') then map {'href' : resolve-uri('../xslt/ooxml-revisions-process.xsl', static-base-uri()), 'parameters' : map {'operation' : $revisions}} else (),
+     map {'href' : resolve-uri('../xslt/ooxml-remove-unused-namespaces.xsl', static-base-uri())}" />
+    <p:variable name="following" as="map(*)" select="map {'href' : resolve-uri('../xslt/ooxml-to-xml.xsl', static-base-uri()), 'parameters' : $ooxml-to-xml-parameters}" />
+    <p:choose>
+     <p:when test="$clean-markup">
+      <dxd:clean-runs-chain>
+       <p:with-option name="preceding" select="$preceding" />
+       <p:with-option name="following" select="$following" />
+      </dxd:clean-runs-chain>
+     </p:when>
+     <p:otherwise>
+      <p:xslt>
+       <p:with-input port="stylesheet" href="../xslt/transform-chain.xsl" />
+       <p:with-option name="parameters" select="map {'stylesheets' : ($preceding, $following)}" />
+      </p:xslt>
+     </p:otherwise>
+    </p:choose>
+    <!-- xsl:output of ooxml-to-xml.xsl -->
+    <p:set-properties properties="map {'serialization' : map {'method' : 'xml', 'indent' : true()}}" merge="true" />
+   </p:otherwise>
+  </p:choose>
   
   <p:if test="$debug">
    <p:store href="{$debug-path-uri}/docx-to-xml/002-docx-to-xml.xml" />

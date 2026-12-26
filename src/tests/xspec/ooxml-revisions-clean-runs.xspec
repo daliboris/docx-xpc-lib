@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+ xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+ stylesheet="../../xslt/transform-chain.xsl">
+ <!-- the first steps of dxd:docx-to-xml with accepted revisions and clean markup -->
+ <x:param name="stylesheets" select="
+  map {'href' : resolve-uri('../../xslt/ooxml-revisions-process.xsl', $x:xspec-uri), 'parameters' : map {'operation' : 'accept'}},
+  map {'href' : resolve-uri('../../xslt/ooxml-remove-unused-namespaces.xsl', $x:xspec-uri)},
+  map {'href' : resolve-uri('../../xslt/ooxml-group-following-runs.xsl', $x:xspec-uri)},
+  map {'href' : resolve-uri('../../xslt/ooxml-group-following-texts.xsl', $x:xspec-uri)}"/>
+ <x:scenario label="an inserted run with a date in another namespace between runs with the same formatting">
+  <x:context select="/">
+   <w:document xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du"><w:body><w:p>
+    <w:r><w:rPr><w:b/></w:rPr><w:t>a</w:t></w:r>
+    <w:ins w:id="1" w16du:dateUtc="2026-12-26T00:00:00Z"><w:r><w:rPr><w:b/></w:rPr><w:t>b</w:t></w:r></w:ins>
+    <w:r><w:rPr><w:b/></w:rPr><w:t>c</w:t></w:r>
+   </w:p></w:body></w:document>
+  </x:context>
+  <x:expect label="is joined with them" test="//w:r ! string(w:t)" select="'abc'"/>
+ </x:scenario>
+</x:description>

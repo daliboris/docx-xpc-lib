@@ -291,41 +291,20 @@
  <xsl:template match="w:p[preceding-sibling::*[self::w:p[w:pPr[w:rPr[w:del]]][w:r or w:ins]]][1]" />
  
  <xsl:template match="w:p[not(w:pPr[w:rPr[w:del]])]"  priority="2">
-  <xsl:variable name="previous" select="
+  <!-- the nearest preceding paragraph that decides: a kept one, or a merged one (it has already taken the content of this one) -->
+  <xsl:variable name="nearest" select="
     preceding-sibling::w:p
-    [following-sibling::*[1][self::w:p]] (: the same :)
-    [not(w:pPr) or not(w:pPr[w:rPr[w:del]])] (: :)
+    [following-sibling::*[1][self::w:p]]
+    [not(w:pPr/w:rPr/w:del) or w:r or w:ins]
     [1]" />
-  <xsl:choose>
-   <xsl:when test="empty($previous)">
-    <xsl:copy>
-     <xsl:copy-of select="@*" />
-     <xsl:apply-templates />
-    </xsl:copy>
-   </xsl:when>
-   <xsl:otherwise>
-    <xsl:variable name="prev-merged" select="
-      preceding-sibling::w:p
-      [following-sibling::*[1][self::w:p]]
-      [w:pPr[w:rPr[w:del]]][w:r or w:ins][1]
-      " />
-    <xsl:choose>
-     <xsl:when test="empty($prev-merged)">
-      <xsl:copy>
-       <xsl:copy-of select="@*" />
-       <xsl:apply-templates />
-      </xsl:copy>
-     </xsl:when>
-     <xsl:when test="$prev-merged >> $previous" />
-     <xsl:otherwise>
-      <xsl:copy>
-       <xsl:copy-of select="@*" />
-       <xsl:apply-templates />
-      </xsl:copy>
-     </xsl:otherwise>
-    </xsl:choose>
-   </xsl:otherwise>
-  </xsl:choose>
+  <xsl:if test="not($nearest/w:pPr/w:rPr/w:del) or empty(preceding-sibling::w:p
+    [following-sibling::*[1][self::w:p]]
+    [not(w:pPr/w:rPr/w:del)])">
+   <xsl:copy>
+    <xsl:copy-of select="@*" />
+    <xsl:apply-templates />
+   </xsl:copy>
+  </xsl:if>
  </xsl:template>
  
  <xsl:template match="w:r[w:delTex]" />

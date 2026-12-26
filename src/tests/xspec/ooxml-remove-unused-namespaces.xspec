@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../../xslt/ooxml-remove-unused-namespaces.xsl">
+ <x:scenario label="used and unused namespaces">
+  <x:context><a xmlns="urn:a" xmlns:b="urn:b" xmlns:c="urn:c" b:x="1"><d>text</d></a></x:context>
+  <x:expect label="the content is the same"><a xmlns="urn:a" xmlns:b="urn:b" b:x="1"><d>text</d></a></x:expect>
+  <x:expect label="only the used namespaces" test="sort(in-scope-prefixes(*))" select="'', 'b', 'xml'"/>
+  <x:expect label="also in the content" test="sort(in-scope-prefixes(*/*))[not(. = 'b')]" select="'', 'xml'"/>
+ </x:scenario>
+</x:description>

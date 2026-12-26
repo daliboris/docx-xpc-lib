@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+ xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+ stylesheet="../../xslt/ooxml-revisions-accept.xsl">
+ <!-- the paragraphs are told apart by their text; a "merged" paragraph has a deleted paragraph mark -->
+ <x:scenario label="a merged paragraph takes the content of the next one:">
+  <x:scenario label="kept, merged, kept, kept">
+   <x:context><w:body>
+    <w:p><w:r><w:t>1</w:t></w:r></w:p>
+    <w:p><w:pPr><w:rPr><w:del w:id="1"/></w:rPr></w:pPr><w:r><w:t>2</w:t></w:r></w:p>
+    <w:p><w:r><w:t>3</w:t></w:r></w:p>
+    <w:p><w:r><w:t>4</w:t></w:r></w:p>
+   </w:body></x:context>
+   <x:expect label="paragraphs" test="//w:p ! string-join(.//w:t)" select="'1', '23', '4'"/>
+  </x:scenario>
+  <x:scenario label="a completely deleted paragraph in between">
+   <x:context><w:body>
+    <w:p><w:r><w:t>1</w:t></w:r></w:p>
+    <w:p><w:pPr><w:rPr><w:del w:id="1"/></w:rPr></w:pPr><w:r><w:t>2</w:t></w:r></w:p>
+    <w:p><w:pPr><w:rPr><w:del w:id="2"/></w:rPr></w:pPr><w:del w:id="3"><w:r><w:delText>x</w:delText></w:r></w:del></w:p>
+    <w:p><w:r><w:t>3</w:t></w:r></w:p>
+    <w:p><w:r><w:t>4</w:t></w:r></w:p>
+   </w:body></x:context>
+   <x:expect label="paragraphs" test="//w:p ! string-join(.//w:t)" select="'1', '23', '4'"/>
+  </x:scenario>
+ </x:scenario>
+ <x:scenario label="a completely deleted paragraph">
+  <x:context><w:body>
+   <w:p><w:r><w:t>1</w:t></w:r></w:p>
+   <w:p><w:pPr><w:rPr><w:del w:id="2"/></w:rPr></w:pPr><w:del w:id="3"><w:r><w:delText>x</w:delText></w:r></w:del></w:p>
+   <w:p><w:r><w:t>2</w:t></w:r></w:p>
+  </w:body></x:context>
+  <x:expect label="paragraphs" test="//w:p ! string-join(.//w:t)" select="'1', '2'"/>
+ </x:scenario>
+</x:description>
