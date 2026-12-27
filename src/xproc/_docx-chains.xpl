@@ -43,7 +43,7 @@
                   select="map {'href' : resolve-uri('../Xslt/ooxml-remove-empty-run-styles.xsl', static-base-uri())}"/>
       <p:xslt>
          <p:with-input port="stylesheet"
-                       href="../xslt/transform-chain.xsl"/>
+                       href="../includes/meta-xpc-lib/src/xslt/transform-chain.xsl"/>
          <p:with-option name="parameters"
                         select="map {'stylesheets' : ($preceding, $s01, $s02, $s03, $s04, $s05, $s06, $s07, $s08, $following)}"/>
       </p:xslt>

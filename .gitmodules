@@ -1,0 +1,4 @@
+[submodule "src/includes/meta-xpc-lib"]
+	path = src/includes/meta-xpc-lib
+	url = git@github.com:daliboris/meta-xpc-lib.git
+	branch = main

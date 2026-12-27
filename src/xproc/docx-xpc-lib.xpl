@@ -816,7 +816,7 @@
      </p:when>
      <p:otherwise>
       <p:xslt>
-       <p:with-input port="stylesheet" href="../xslt/transform-chain.xsl" />
+       <p:with-input port="stylesheet" href="../includes/meta-xpc-lib/src/xslt/transform-chain.xsl" />
        <p:with-option name="parameters" select="map {'stylesheets' : ($preceding, $following)}" />
       </p:xslt>
      </p:otherwise>

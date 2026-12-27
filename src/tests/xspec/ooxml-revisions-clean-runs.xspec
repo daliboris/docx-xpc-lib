@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
  xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
- stylesheet="../../xslt/transform-chain.xsl">
+ stylesheet="../../includes/meta-xpc-lib/src/xslt/transform-chain.xsl">
  <!-- the first steps of dxd:docx-to-xml with accepted revisions and clean markup -->
  <x:param name="stylesheets" select="
   map {'href' : resolve-uri('../../xslt/ooxml-revisions-process.xsl', $x:xspec-uri), 'parameters' : map {'operation' : 'accept'}},
