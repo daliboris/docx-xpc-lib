@@ -196,7 +196,7 @@
   </p:choose>
   
   <p:if test="$debug">
-   <p:store href="{$debug-path-uri}/{$content}/source.xml" />
+   <p:store href="{$debug-path-uri}/{$content}/{if ($content = 'hyperlinks') then $root else 'source'}.xml" />
   </p:if>
 
  </p:declare-step>
