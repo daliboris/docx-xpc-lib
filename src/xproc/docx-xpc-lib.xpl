@@ -804,7 +804,7 @@
    </p:when>
    <p:otherwise>
     <!-- all in one transformation -->
-    <p:variable name="preceding" as="map(*)*" select="if ($revisions != 'keep') then map {'href' : resolve-uri('../xslt/ooxml-revisions-process.xsl', static-base-uri()), 'parameters' : map {'operation' : $revisions}} else (),
+    <p:variable name="preceding" as="map(*)*" select="if ($revisions != 'keep') then map {'href' : resolve-uri('../xslt/ooxml-revisions-process.xsl', static-base-uri()), 'parameters' : map {'operation' : $revisions, 'remove-unused-namespaces' : true()}} else (),
      map {'href' : resolve-uri('../xslt/ooxml-remove-unused-namespaces.xsl', static-base-uri())}" />
     <p:variable name="following" as="map(*)" select="map {'href' : resolve-uri('../xslt/ooxml-to-xml.xsl', static-base-uri()), 'parameters' : $ooxml-to-xml-parameters}" />
     <p:choose>

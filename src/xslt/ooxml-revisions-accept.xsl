@@ -13,6 +13,26 @@
  <xsl:mode on-no-match="shallow-copy" />
  <xsl:mode on-no-match="shallow-skip" name="deleted-comment-end" />
  
+ <xd:doc xml:lang="en">
+  <xd:desc>Whether to leave out the namespaces that an element and its attributes do not use. Word declares tens of them and copying them takes most of the time. Only for a document that will not be stored back to DOCX: values such as mc:Ignorable refer to prefixes that would not be declared.</xd:desc>
+ </xd:doc>
+ <xd:doc xml:lang="cs">
+  <xd:desc>Zda vynechat jmenné prostory, které prvek ani jeho atributy nepoužívají. Word jich deklaruje desítky a jejich kopírování zabere většinu času. Jen pro dokument, který se neuloží zpět do DOCX: hodnoty jako mc:Ignorable odkazují na předpony, které by nebyly deklarované.</xd:desc>
+ </xd:doc>
+ <xsl:param name="remove-unused-namespaces" as="xs:boolean" select="false()" />
+
+ <xd:doc xml:lang="en">
+  <xd:desc>Copies an element with the used namespaces only.</xd:desc>
+ </xd:doc>
+ <xd:doc xml:lang="cs">
+  <xd:desc>Zkopíruje prvek jen s použitými jmennými prostory.</xd:desc>
+ </xd:doc>
+ <xsl:template match="*[$remove-unused-namespaces]" priority="-1">
+  <xsl:copy copy-namespaces="no">
+   <xsl:apply-templates select="@* | node()"/>
+  </xsl:copy>
+ </xsl:template>
+
  <xd:doc>
   <xd:desc>
    <xd:p>
